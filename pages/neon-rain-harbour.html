@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05060f">
+<title>霓虹雨港</title>
+<!--
+  霓虹雨港 / Neon Rain Harbour
+  一件為你部電話而寫嘅原創生成藝術作品。
+  全部程式、畫面、詩句都係由 DSH 即場創作，單一檔案、無外部資源、離線可行。
+  操作：點天空轉天氣（細雨 → 暴雨 → 雨後）；點水面起漣漪；撳「雨聲」開環境音。
+-->
+<style>
+  :root{ color-scheme:dark; }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; height:100%; overflow:hidden; background:#05060f; }
+  canvas{ display:block; position:fixed; inset:0; width:100%; height:100%; touch-action:none; }
+  #veil{ position:fixed; inset:0; pointer-events:none;
+    background:radial-gradient(120% 90% at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.5) 100%); }
+  #brand{ position:fixed; top:calc(env(safe-area-inset-top,0px) + 12px); left:16px;
+    font:600 11px/1 "Noto Serif CJK TC","Songti TC",serif; letter-spacing:.42em;
+    color:rgba(255,255,255,.42); pointer-events:none; }
+  #brand small{ display:block; margin-top:7px; font:400 9px/1 system-ui,sans-serif;
+    letter-spacing:.26em; color:rgba(255,255,255,.26); }
+  #poem{ position:fixed; left:0; right:0; top:calc(env(safe-area-inset-top,0px) + 58px);
+    text-align:center; padding:0 26px; pointer-events:none;
+    font-family:"Noto Serif CJK TC","Songti TC","PMingLiU","KaiTi",serif; }
+  #t{ display:inline-block; white-space:pre-line; font-size:clamp(15px,4.3vw,21px);
+    line-height:1.95; letter-spacing:.14em; color:#ffe9d6;
+    text-shadow:0 0 22px rgba(5,6,20,.95),0 2px 10px rgba(5,6,20,.85);
+    opacity:0; transition:opacity 1.8s ease; }
+  #t.on{ opacity:.94; }
+  #hud{ position:fixed; left:0; right:0; bottom:calc(env(safe-area-inset-bottom,0px) + 16px);
+    display:flex; justify-content:center; gap:12px; padding:0 16px; }
+  .btn{ appearance:none; border:1px solid rgba(255,255,255,.2); background:rgba(8,10,24,.55);
+    color:#dbe4ff; border-radius:999px; padding:10px 18px; font:500 13px/1 system-ui,sans-serif;
+    letter-spacing:.16em; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+  .btn:active{ transform:scale(.96); background:rgba(30,34,70,.6); }
+  .btn b{ font-weight:500; color:#ffcf9e; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="veil"></div>
+<div id="brand">霓虹雨港<small>原創生成藝術 · dsh 2026</small></div>
+<div id="poem"><span id="t"></span></div>
+<div id="hud">
+  <button class="btn" id="wx">☂ <b>細雨</b></button>
+  <button class="btn" id="snd">♪ 雨聲</button>
+</div>
+<script>
+(() => {
+'use strict';
+
+const cv  = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const wxBtn  = document.getElementById('wx');
+const sndBtn = document.getElementById('snd');
+const pEl    = document.getElementById('t');
+
+const R     = (a,b) => a + Math.random()*(b-a);
+const clamp = (v,a,b) => v<a ? a : v>b ? b : v;
+
+/* ---------------- 狀態 ---------------- */
+const NAMES = ['細雨','暴雨','雨後'];
+const T_RAIN = [0.35, 1, 0];
+const T_WIND = [0.12, 0.30, 0.06];
+let weather = 0;
+let rain = 0.35, wind = 0.12, clear = 0;
+let t = 0, last = 0;
+let W = 0, H = 0, DPR = 1, horizon = 0;
+let skyGrad, waterGrad;
+let farB = [], nearB = [], farWins = [], wins = [], signs = [], lights = [], stars = [];
+let drops = [], ripples = [], rippleAcc = 0;
+let boatX = null;
+const moon = { x: 0, y: 0, r: 0 };
+let lightT = -1, nextLight = 4;
+
+/* ---------------- 場境建構 ---------------- */
+function buildScene(){
+  const S = clamp(W/390, 0.8, 1.4);
+  farB = []; nearB = []; farWins = []; wins = []; signs = []; lights = []; stars = []; ripples = [];
+
+  skyGrad = ctx.createLinearGradient(0, 0, 0, horizon);
+  skyGrad.addColorStop(0,    '#04051a');
+  skyGrad.addColorStop(0.45, '#0d1038');
+  skyGrad.addColorStop(0.78, '#2a1650');
+  skyGrad.addColorStop(1,    '#4b1e55');
+
+  waterGrad = ctx.createLinearGradient(0, horizon, 0, H);
+  waterGrad.addColorStop(0,   '#231641');
+  waterGrad.addColorStop(0.3, '#0d1233');
+  waterGrad.addColorStop(1,   '#030510');
+
+  moon.x = W*0.76; moon.y = H*0.15; moon.r = Math.max(13, W*0.045);
+
+  for (let i = 0; i < 110; i++){
+    stars.push({ x: R(0,W), y: R(0,horizon*0.82), r: R(0.4,1.5),
+                 ph: R(0,6.28), sp: R(0.6,2.2), a: R(0.3,0.9) });
+  }
+
+  // 遠景大廈
+  let x = -8;
+  while (x < W + 8){
+    const bw = R(0.045,0.105)*W, bh = R(0.055,0.17)*H;
+    const top = Math.random() < 0.3 ? R(0.01,0.04)*H : 0;
+    farB.push({ x, w: bw, h: bh, top });
+    x += bw + R(0,3);
+  }
+  // 遠景窗
+  for (const b of farB){
+    const sp = clamp(5*S, 4, 7);
+    for (let wy = horizon - b.h + 3; wy < horizon - 6; wy += sp*1.5){
+      for (let wx = b.x + 2; wx < b.x + b.w - 2; wx += sp){
+        if (Math.random() < 0.16){
+          farWins.push({ x: wx, y: wy, w: 1.6, h: 1.6, a: R(0.25,0.6),
+                         c: Math.random() < 0.8 ? '255,205,130' : '150,220,255' });
+        }
+      }
+    }
+  }
+  // 近景大廈
+  x = -10;
+  while (x < W + 10){
+    const bw = R(0.075,0.16)*W, bh = R(0.115,0.24)*H;
+    nearB.push({ x, w: bw, h: bh });
+    x += bw + R(-2,8);
+  }
+  // 近景窗
+  const ww = Math.max(2.2, 3.2*S), wh = Math.max(3, 4.6*S);
+  const gx = Math.max(5, 8*S), gy = Math.max(8, 11*S);
+  for (const b of nearB){
+    for (let wy = horizon - b.h + 9; wy < horizon - 10; wy += gy){
+      const c0 = Math.ceil((b.x + 3)/gx), c1 = Math.floor((b.x + b.w - 3 - ww)/gx);
+      for (let cx = c0; cx <= c1; cx++){
+        if (Math.random() < 0.30){
+          wins.push({ x: cx*gx, y: wy, w: ww, h: wh,
+                      c: Math.random() < 0.78 ? '255,205,120' : '150,235,255',
+                      a: R(0.25,0.8), blink: Math.random() < 0.08, ph: R(0,6.28) });
+        }
+      }
+    }
+  }
+  // 霓虹招牌
+  const defs = [
+    { t:'茶餐廳', c:'#ff5aa8', v:true  },
+    { t:'海鮮酒家', c:'#ffd166', v:true  },
+    { t:'麻雀',   c:'#67f5ff', v:true  },
+    { t:'大排檔', c:'#ff8a5c', v:true  },
+    { t:'涼茶',   c:'#8dffa8', v:false },
+    { t:'士多',   c:'#67f5ff', v:false },
+    { t:'夜冷',   c:'#ff5aa8', v:true  },
+    { t:'髮廊',   c:'#cfa8ff', v:false },
+    { t:'押',     c:'#ffd166', v:true  },
+    { t:'酒樓',   c:'#ff8a5c', v:false }
+  ];
+  const placed = [];
+  for (const d of defs){
+    let s = null;
+    for (let tries = 0; tries < 30 && !s; tries++){
+      const fs = d.v ? clamp(W*0.043, 12, 19) : clamp(W*0.039, 11, 17);
+      let w, h;
+      if (d.v){ w = fs + 12; h = fs*d.t.length*1.04 + 12; }
+      else    { w = fs*d.t.length*1.08 + 14; h = fs + 14; }
+      const bx = R(6, W - w - 6);
+      const minY = Math.max(H*0.30, horizon - H*0.26);
+      const maxY = horizon - h - 8;
+      if (maxY <= minY) continue;
+      const by = R(minY, maxY);
+      const r = { x: bx, y: by, w, h };
+      if (placed.some(p => !(r.x + r.w + 6 < p.x || p.x + p.w + 6 < r.x ||
+                             r.y + r.h + 10 < p.y || p.y + p.h + 10 < r.y))) continue;
+      s = { t: d.t, c: d.c, v: d.v, x: bx, y: by, w, h, fs,
+            ph: R(0,6.28), flick: Math.random() < 0.4, power: R(0.75,1) };
+      placed.push(r);
+    }
+    if (s){
+      signs.push(s);
+      lights.push({ x: s.x + s.w/2, c: s.c, w: s.w*0.8, a: 1 });
+    }
+  }
+  // 岸邊暖燈
+  for (let i = 0; i < 7; i++){
+    const b = nearB[Math.floor(Math.random()*nearB.length)];
+    if (b) lights.push({ x: b.x + b.w*R(0.2,0.8), c:'#ffb86b', w: R(8,18), a: R(0.35,0.7) });
+  }
+
+  // 雨滴
+  const n = Math.min(240, Math.round(W*0.55));
+  drops = [];
+  for (let i = 0; i < n; i++){
+    const d = {};
+    resetDrop(d, true);
+    drops.push(d);
+  }
+}
+
+function resetDrop(d, initial){
+  d.x    = R(-0.1*W, W*1.1);
+  d.y    = initial ? R(-H*0.2, H) : R(-H*0.25, -10);
+  d.len  = R(10, 26);
+  d.sp   = R(0.9, 1.6)*H;
+  d.a    = R(0.18, 0.55);
+}
+
+/* ---------------- 尺寸 ---------------- */
+function resize(){
+  W = window.innerWidth; H = window.innerHeight;
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width  = Math.round(W*DPR);
+  cv.height = Math.round(H*DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  horizon = H*0.56;
+  buildScene();
+}
+
+/* ---------------- 畫嘢小工具 ---------------- */
+function rr(x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y,     x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x,     y + h, r);
+  ctx.arcTo(x,     y + h, x,     y,     r);
+  ctx.arcTo(x,     y,     x + w, y,     r);
+  ctx.closePath();
+}
+
+function reflect(x, y0, color, width, strength, len){
+  const segs = 12;
+  ctx.fillStyle = color;
+  for (let i = 0; i < segs; i++){
+    const p = i/segs;
+    const y = y0 + p*len;
+    if (y > H - 4) break;
+    const wob = Math.sin(t*1.6 + i*1.1 + x*0.045) * (2 + p*9);
+    const wgt = width * (0.45 + p*1.5) * (0.75 + 0.25*Math.sin(t*3.1 + i*1.3 + x));
+    ctx.globalAlpha = strength * (1 - p*0.85) * 0.5;
+    ctx.fillRect(x + wob - wgt/2, y, wgt, 1.6 + p*2);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function spawnRipple(x, y, scale){
+  const d = clamp((y - horizon)/(H - horizon), 0.05, 1);
+  const max = (4 + d*26) * (scale || 1) * clamp(W/390, 0.8, 1.3);
+  ripples.push({ x, y, r: 1, max,
+                 vr: max*R(1.5,2.4),
+                 a: 0.55*(0.5 + d*0.5),
+                 va: 0.55*R(0.8,1.4) });
+  if (ripples.length > 140) ripples.shift();
+}
+function spawnRainRipple(){
+  const y = horizon + (0.06 + 0.9*Math.pow(Math.random(),0.7))*(H - horizon);
+  spawnRipple(R(0,W), y, 0.5);
+}
+
+function drawSign(s, f){
+  ctx.save();
+  // 吊線
+  ctx.strokeStyle = 'rgba(8,10,22,0.9)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(s.x + s.w/2, s.y);
+  ctx.lineTo(s.x + s.w/2, s.y - 12);
+  ctx.stroke();
+  // 燈箱
+  ctx.fillStyle = 'rgba(5,7,18,0.92)';
+  rr(s.x, s.y, s.w, s.h, 4); ctx.fill();
+  ctx.globalAlpha = 0.22 + 0.55*f;
+  ctx.strokeStyle = s.c; ctx.lineWidth = 1.2;
+  rr(s.x, s.y, s.w, s.h, 4); ctx.stroke();
+  // 字
+  ctx.globalAlpha = Math.min(1, f);
+  ctx.fillStyle = s.c;
+  ctx.shadowColor = s.c; ctx.shadowBlur = 16;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const fam = '"Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif';
+  if (s.v){
+    ctx.font = '700 ' + s.fs + 'px ' + fam;
+    const startY = s.y + 6 + s.fs*0.52;
+    s.t.split('').forEach((ch, i) =>
+      ctx.fillText(ch, s.x + s.w/2, startY + i*s.fs*1.04));
+  } else {
+    ctx.font = '700 ' + s.fs + 'px ' + fam;
+    ctx.fillText(s.t, s.x + s.w/2, s.y + s.h/2 + 1);
+  }
+  ctx.restore();
+}
+
+function drawMoon(){
+  if (clear < 0.01) return;
+  ctx.save();
+  const g = ctx.createRadialGradient(moon.x, moon.y, 2, moon.x, moon.y, moon.r*6);
+  g.addColorStop(0,   'rgba(255,236,200,' + (0.35*clear) + ')');
+  g.addColorStop(0.4, 'rgba(255,220,180,' + (0.10*clear) + ')');
+  g.addColorStop(1,   'rgba(255,220,180,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(moon.x, moon.y, moon.r*6, 0, 6.2832); ctx.fill();
+  ctx.fillStyle = 'rgba(255,243,214,' + clear + ')';
+  ctx.beginPath(); ctx.arc(moon.x, moon.y, moon.r, 0, 6.2832); ctx.fill();
+  // 月面陰影
+  const sh = ctx.createRadialGradient(moon.x - moon.r*0.3, moon.y - moon.r*0.3, 1,
+                                      moon.x, moon.y, moon.r*1.05);
+  sh.addColorStop(0, 'rgba(255,255,255,0.18)');
+  sh.addColorStop(1, 'rgba(180,150,110,0.28)');
+  ctx.fillStyle = sh;
+  ctx.beginPath(); ctx.arc(moon.x, moon.y, moon.r*0.94, 0, 6.2832); ctx.fill();
+  ctx.restore();
+}
+
+function drawBoat(dt){
+  if (boatX === null) boatX = W*0.64;
+  boatX += (W/55)*dt;
+  if (boatX > W + 90) boatX = -90;
+  const k  = clamp(W/390, 0.78, 1.45);
+  const by = horizon + (H - horizon)*0.26 + Math.sin(t*1.1)*2.2*k;
+  const bx = boatX;
+
+  // 船身倒影暖光
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  reflect(bx + 30*k, by + 13, '#ffb066', 10*k, 0.8, 26*k);
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(bx, by); ctx.scale(k, k);
+
+  // 帆 (紅色大帆 + 前帆)
+  ctx.fillStyle = '#a3221c';
+  ctx.beginPath();
+  ctx.moveTo(4, -52); ctx.lineTo(30, -40); ctx.lineTo(34, -10); ctx.lineTo(4, -6);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#7d1a17';
+  ctx.beginPath();
+  ctx.moveTo(-4, -46); ctx.lineTo(-24, -32); ctx.lineTo(-22, -8); ctx.lineTo(-4, -6);
+  ctx.closePath(); ctx.fill();
+
+  // 帆骨
+  ctx.strokeStyle = 'rgba(20,6,8,0.75)'; ctx.lineWidth = 1.1;
+  for (const yy of [-42,-34,-26,-18,-12]){
+    ctx.beginPath(); ctx.moveTo(6, yy); ctx.lineTo(30, yy); ctx.stroke();
+  }
+  for (const yy of [-34,-26,-18,-12]){
+    ctx.beginPath(); ctx.moveTo(-5, yy); ctx.lineTo(-22, yy); ctx.stroke();
+  }
+  // 帆邊微光
+  ctx.strokeStyle = 'rgba(255,120,90,0.28)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(4,-52); ctx.lineTo(30,-40); ctx.lineTo(34,-10); ctx.stroke();
+
+  // 桅杆
+  ctx.fillStyle = '#05070f';
+  ctx.fillRect(-1.4, -58, 2.8, 60);
+
+  // 船身
+  ctx.beginPath();
+  ctx.moveTo(-38, 2); ctx.lineTo(38, 2); ctx.lineTo(29, 12); ctx.lineTo(-29, 12);
+  ctx.closePath(); ctx.fill();
+  ctx.fillRect(-14, -8, 16, 10);
+
+  // 船尾暖燈
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const lg = ctx.createRadialGradient(30, -9, 0, 30, -9, 16);
+  lg.addColorStop(0,   'rgba(255,200,120,0.95)');
+  lg.addColorStop(0.35,'rgba(255,160,70,0.45)');
+  lg.addColorStop(1,   'rgba(255,140,60,0)');
+  ctx.fillStyle = lg;
+  ctx.beginPath(); ctx.arc(30, -9, 16, 0, 6.2832); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = '#ffd9a0';
+  ctx.beginPath(); ctx.arc(30, -9, 1.8, 0, 6.2832); ctx.fill();
+
+  ctx.restore();
+}
+
+/* ---------------- 音效 ---------------- */
+let actx = null, aGain = null, aOn = false, aUpdateT = 0;
+function ensureAudio(){
+  if (actx) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  actx = new AC();
+  const len = actx.sampleRate*2;
+  const buf = actx.createBuffer(1, len, actx.sampleRate);
+  const d = buf.getChannelData(0);
+  let b0 = 0, b1 = 0, b2 = 0;
+  for (let i = 0; i < len; i++){
+    const w = Math.random()*2 - 1;
+    b0 = 0.99765*b0 + w*0.0990460;
+    b1 = 0.96300*b1 + w*0.2965164;
+    b2 = 0.57000*b2 + w*1.0526913;
+    d[i] = (b0 + b1 + b2 + w*0.1848)*0.16;
+  }
+  const src = actx.createBufferSource(); src.buffer = buf; src.loop = true;
+  const hp = actx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 180;
+  const lp = actx.createBiquadFilter(); lp.type = 'lowpass';  lp.frequency.value = 2200; lp.Q.value = 0.4;
+  aGain = actx.createGain(); aGain.gain.value = 0;
+  src.connect(hp); hp.connect(lp); lp.connect(aGain); aGain.connect(actx.destination);
+  src.start();
+}
+function toggleSound(){
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC){ sndBtn.textContent = '♪ 冇聲'; return; }
+  ensureAudio();
+  if (!actx) return;
+  aOn = !aOn;
+  if (actx.state === 'suspended') actx.resume();
+  sndBtn.innerHTML = aOn ? '♪ <b>雨聲</b>' : '♪ 雨聲';
+  aGain.gain.setTargetAtTime(aOn ? (0.06 + 0.22*rain) : 0, actx.currentTime, 0.25);
+}
+
+/* ---------------- 互動 ---------------- */
+function setWeather(w){
+  weather = ((w % 3) + 3) % 3;
+  wxBtn.innerHTML = '☂ <b>' + NAMES[weather] + '</b>';
+}
+function updateLightning(dt){
+  if (weather === 1){
+    nextLight -= dt;
+    if (nextLight <= 0){ nextLight = R(5,11); lightT = 0; }
+  }
+  if (lightT >= 0){
+    lightT += dt;
+    if (lightT > 0.5) lightT = -1;
+  }
+}
+
+cv.addEventListener('pointerdown', e => {
+  const x = e.clientX, y = e.clientY;
+  if (y > horizon + 6){
+    spawnRipple(x, y, 1.7);
+  } else {
+    setWeather(weather + 1);
+  }
+}, { passive: true });
+
+wxBtn.addEventListener('click', () => setWeather(weather + 1));
+sndBtn.addEventListener('click', toggleSound);
+
+/* ---------------- 詩 ---------------- */
+const poems = [
+  '維港咁多燈，\n每一盞都係一個人嘅晚上。',
+  '雨落喺玻璃，\n幫成個城市調低音量。',
+  '渡輪慢慢過，\n載住啲未講出口嘅嘢。',
+  '你唔使趕住返屋企，\n今晚啲浪會等你。',
+  '霓虹熄一盞，\n天光就近一步。',
+  '水氹照住我哋，\n啱啱行過嘅路。'
+];
+let pi = 0;
+function showPoem(){
+  pEl.classList.remove('on');
+  setTimeout(() => {
+    pEl.textContent = poems[pi % poems.length];
+    pi++;
+    pEl.classList.add('on');
+  }, 700);
+}
+showPoem();
+setInterval(showPoem, 8200);
+
+/* ---------------- 主迴圈 ---------------- */
+function update(dt){
+  t += dt;
+  rain  += (T_RAIN[weather] - rain) * Math.min(1, dt*1.8);
+  wind  += (T_WIND[weather] - wind) * Math.min(1, dt*1.8);
+  clear += ((weather === 2 ? 1 : 0) - clear) * Math.min(1, dt*1.2);
+
+  updateLightning(dt);
+
+  // 漣漪
+  rippleAcc += rain * 26 * dt;
+  while (rippleAcc >= 1){ rippleAcc -= 1; spawnRainRipple(); }
+  for (let i = ripples.length - 1; i >= 0; i--){
+    const r = ripples[i];
+    r.r += r.vr*dt;
+    r.a -= r.va*dt;
+    if (r.a <= 0 || r.r > r.max) ripples.splice(i, 1);
+  }
+
+  // 雨滴
+  for (const d of drops){
+    d.y += d.sp*dt;
+    d.x += d.sp*wind*dt;
+    if (d.y > H + 20 || d.x > W + 40 || d.x < -60) resetDrop(d, false);
+  }
+
+  // 雨聲跟住雨勢
+  if (aOn && aGain && t > aUpdateT){
+    aGain.gain.setTargetAtTime(0.06 + 0.22*rain, actx.currentTime, 0.25);
+    aUpdateT = t + 0.25;
+  }
+}
+
+function draw(dt){
+  const active = Math.floor(drops.length * rain);
+
+  // 1. 夜空
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, W, horizon + 1);
+
+  // 2. 星
+  if (clear > 0.01){
+    for (const s of stars){
+      const tw = 0.55 + 0.45*Math.sin(t*s.sp + s.ph);
+      ctx.globalAlpha = clear*s.a*tw;
+      ctx.fillStyle = '#dfe8ff';
+      ctx.fillRect(s.x, s.y, s.r, s.r);
+    }
+    ctx.globalAlpha = 1;
+  }
+  drawMoon();
+
+  // 3. 地平線暖光
+  const hg = ctx.createLinearGradient(0, horizon - H*0.18, 0, horizon);
+  hg.addColorStop(0, 'rgba(255,80,140,0)');
+  hg.addColorStop(1, 'rgba(255,90,150,0.20)');
+  ctx.fillStyle = hg;
+  ctx.fillRect(0, horizon - H*0.18, W, H*0.18);
+
+  // 4. 遠景
+  ctx.fillStyle = '#101a46';
+  for (const b of farB){
+    ctx.fillRect(b.x, horizon - b.h, b.w, b.h);
+    if (b.top) ctx.fillRect(b.x + b.w*0.3, horizon - b.h - b.top,
+                            Math.max(1.2, b.w*0.12), b.top);
+  }
+  for (const w of farWins){
+    ctx.globalAlpha = w.a;
+    ctx.fillStyle = 'rgb(' + w.c + ')';
+    ctx.fillRect(w.x, w.y, w.w, w.h);
+  }
+  ctx.globalAlpha = 1;
+
+  // 5. 近景大廈
+  for (const b of nearB){
+    ctx.fillStyle = '#070b20';
+    ctx.fillRect(b.x, horizon - b.h, b.w, b.h);
+    ctx.fillStyle = 'rgba(255,255,255,0.035)';
+    ctx.fillRect(b.x, horizon - b.h, b.w, 1.5);
+  }
+  for (const w of wins){
+    let a = w.a;
+    if (w.blink) a *= (Math.sin(t*3.1 + w.ph) > 0.1 ? 1 : 0.2);
+    ctx.globalAlpha = a;
+    ctx.fillStyle = 'rgb(' + w.c + ')';
+    ctx.fillRect(w.x, w.y, w.w, w.h);
+  }
+  ctx.globalAlpha = 1;
+
+  // 6. 霓虹招牌
+  for (const s of signs){
+    let f = s.power * (0.86 + 0.14*Math.sin(t*2.2 + s.ph));
+    if (s.flick){
+      const n = Math.sin(t*11 + s.ph) * Math.sin(t*3.3 + s.ph*2);
+      if (n > 0.86) f *= 0.25;
+    }
+    drawSign(s, f);
+  }
+
+  // 7. 海面
+  ctx.fillStyle = waterGrad;
+  ctx.fillRect(0, horizon, W, H - horizon);
+
+  // 大廈倒影暗影
+  ctx.globalAlpha = 0.32;
+  ctx.fillStyle = '#03061a';
+  for (const b of nearB){
+    ctx.fillRect(b.x, horizon, b.w, Math.min(H - horizon, H*0.16));
+  }
+  ctx.globalAlpha = 1;
+
+  // 波浪線
+  ctx.strokeStyle = 'rgba(130,170,255,0.07)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 16; i++){
+    const p = i/16;
+    const y = horizon + 4 + p*p*(H - horizon);
+    ctx.beginPath();
+    for (let xx = 0; xx <= W + 16; xx += 16){
+      const yy = y + Math.sin(xx*0.02 + t*1.4 + i*1.7)*(0.6 + p*3.2);
+      if (xx === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+    }
+    ctx.stroke();
+  }
+
+  // 8. 倒影光 + 漣漪
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const l of lights){
+    const st = l.a * (0.55 + 0.45*Math.sin(t*1.3 + l.x*0.05));
+    reflect(l.x, horizon + 3, l.c, l.w, st*(0.35 + rain*0.65), H*0.17);
+  }
+  if (clear > 0.02){
+    reflect(moon.x, horizon + 3, '#ffe9c0', 22, clear*0.7, H*0.22);
+  }
+  ctx.strokeStyle = 'rgb(170,210,255)';
+  for (const r of ripples){
+    ctx.globalAlpha = Math.max(0, r.a) * 0.9;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(r.x, r.y, r.r, r.r*0.32, 0, 0, 6.2832);
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.globalAlpha = 1;
+
+  // 9. 渡輪
+  drawBoat(dt);
+
+  // 10. 雨
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#bcd0ff';
+  for (let i = 0; i < active; i++){
+    const d = drops[i];
+    ctx.globalAlpha = d.a * (0.5 + 0.5*rain);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(d.x, d.y);
+    ctx.lineTo(d.x - wind*d.len*1.2, d.y - d.len);
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.globalAlpha = 1;
+
+  // 11. 閃電
+  if (lightT >= 0){
+    const p = lightT/0.5;
+    const a = (p < 0.15 ? p/0.15 : Math.max(0, 1 - (p - 0.15)/0.85)) * 0.16;
+    ctx.fillStyle = 'rgba(200,220,255,' + a + ')';
+    ctx.fillRect(0, 0, W, H);
+  }
+}
+
+function frame(now){
+  if (!last) last = now;
+  let dt = (now - last)/1000;
+  last = now;
+  if (dt > 0.05) dt = 0.05;
+  update(dt);
+  draw(dt);
+  requestAnimationFrame(frame);
+}
+
+/* ---------------- 啟動 ---------------- */
+let rzT = null;
+window.addEventListener('resize', () => {
+  clearTimeout(rzT);
+  rzT = setTimeout(resize, 200);
+});
+resize();
+setWeather(0);
+requestAnimationFrame(frame);
+
+})();
+</script>
+</body>
+</html>
