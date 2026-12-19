@@ -7,4 +7,5 @@ Public resources catalouge:
 - [網海拾粵・粵語網絡語料採樣報告](<https://tungsiyiuhk.github.io/cantonese-web-corpus/>)
 - [漢諺混寫彙編・Hanja--Hangul Mixed Scripts Compendium](<https://tungsiyiuhk.github.io/korean-mixed-script/>)
 - [湘語語料庫・體驗報告與入門指南](<https://tungsiyiuhk.github.io/xiang-language-corpus/>)
+- [贛語語料庫・體檢報告與入門指南](<https://tungsiyiuhk.github.io/gan-wiki/>)
 - [霓虹維港](./pages/neon-rain-harbour.html)
