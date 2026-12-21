@@ -2,7 +2,7 @@
 
 Here are all pages that are inside the GitHub page repository.
 
-Domain: [tungisyiuhk.github.io](https://tungsiyiuhk.github.io).
+Domain: [tungsiyiuhk.github.io](https://tungsiyiuhk.github.io).
 
 ## Resources
 

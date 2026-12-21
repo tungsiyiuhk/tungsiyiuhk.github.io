@@ -1,5 +1,5 @@
 # tungsiyiuhk.github.io
-Public resources catalouge:
+Public resources catalogue:
 
 - [內地／香港流行歌「語言腐敗」研究報告](<https://github.com/tungsiyiuhk/cantopop-analysis/tree/main>)
 - [香港喺全球新聞入面（2017-2026）](<https://tungsiyiuhk.github.io/hk-gdelt-2026/>)

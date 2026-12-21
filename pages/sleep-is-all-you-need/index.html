@@ -3,20 +3,66 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Parody Article — Sleep is All You Need</title>
+  <title>Sleep Is All You Need — A Parody of "Attention Is All You Need"</title>
+  <meta name="description" content="A satirical academic paper parodying Vaswani et al.'s 'Attention Is All You Need'. It proposes the 'Sleepformer', a Transformer based solely on sleep, and quietly argues that AI now does all work better than humans — so humans can only sleep.">
+  <link rel="canonical" href="https://tungsiyiuhk.github.io/pages/sleep-is-all-you-need/">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Si-Yiu Abraham Tung">
+  <meta name="keywords" content="Attention Is All You Need, Transformer, parody, satire, deep learning, Sleepformer, Sleep is All You Need">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="tungsiyiuhk.github.io">
+  <meta property="og:title" content="Sleep Is All You Need — A Parody of 'Attention Is All You Need'">
+  <meta property="og:description" content="A satirical paper proposing the 'Sleepformer', a Transformer based solely on sleep — and quietly arguing that AI does everything better, so humans can only sleep.">
+  <meta property="og:url" content="https://tungsiyiuhk.github.io/pages/sleep-is-all-you-need/">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Sleep Is All You Need — A Parody of 'Attention Is All You Need'">
+  <meta name="twitter:description" content="A satirical paper proposing the 'Sleepformer' — a Transformer based solely on sleep.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ScholarlyArticle",
+    "headline": "Sleep Is All You Need",
+    "alternativeHeadline": "A parody of 'Attention Is All You Need'",
+    "inLanguage": "en",
+    "url": "https://tungsiyiuhk.github.io/pages/sleep-is-all-you-need/",
+    "datePublished": "2026-12-21",
+    "isPartOf": { "@type": "WebSite", "name": "tungsiyiuhk.github.io", "url": "https://tungsiyiuhk.github.io/" },
+    "author": [
+      { "@type": "Person", "name": "A. Nap-vaswani" },
+      { "@type": "Person", "name": "N. Snoozer" },
+      { "@type": "Person", "name": "N. Pillow-mar" },
+      { "@type": "Person", "name": "J. Yawnzkoreit" },
+      { "@type": "Person", "name": "I. Pillow-sukhin" }
+    ],
+    "about": "A parody of the Transformer paper 'Attention Is All You Need', proposing a 'Sleepformer' architecture based solely on sleep, with the satirical thesis that AI now outperforms humans at every task, including mathematics.",
+    "keywords": ["Transformer", "Attention Is All You Need", "parody", "satire", "deep learning", "sleep"]
+  }
+  </script>
   <style>
+    :root {
+      color-scheme: light dark;
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      line-height: 1.6;
-      max-width: 720px;
+      line-height: 1.65;
+      max-width: 760px;
       margin: 2rem auto;
-      padding: 0 1rem;
+      padding: 0 1.25rem 4rem;
       color: #24292f;
     }
     h1 {
       font-size: 1.9rem;
       border-bottom: 1px solid #d0d7de;
       padding-bottom: 0.3rem;
+      line-height: 1.25;
+    }
+    h2 {
+      font-size: 1.35rem;
+      margin-top: 2.2rem;
+    }
+    h3 {
+      font-size: 1.1rem;
     }
     a {
       color: #0969da;
@@ -24,6 +70,32 @@
     }
     a:hover {
       text-decoration: underline;
+    }
+    .authors, .affil {
+      color: #57606a;
+      font-size: 0.95rem;
+    }
+    .abstract {
+      background: #f6f8fa;
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      padding: 0.9rem 1.1rem;
+      margin: 1.4rem 0;
+    }
+    .abstract h2 {
+      margin-top: 0;
+      font-size: 1.05rem;
+    }
+    .equation {
+      font-family: "STIX Two Math", "Cambria Math", Georgia, serif;
+      text-align: center;
+      margin: 1.1rem 0;
+      font-size: 1.05rem;
+      overflow-x: auto;
+    }
+    .footnote {
+      font-size: 0.85rem;
+      color: #57606a;
     }
     .versions {
       list-style: none;
@@ -36,26 +108,251 @@
       vertical-align: middle;
       margin-left: 0.4rem;
     }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1rem 0;
+    }
+    th, td {
+      border: 1px solid #d0d7de;
+      padding: 0.45rem 0.7rem;
+      text-align: left;
+    }
+    th {
+      background: #f6f8fa;
+    }
+    ol.refs {
+      padding-left: 1.4rem;
+    }
+    ol.refs li {
+      margin: 0.4rem 0;
+    }
   </style>
 </head>
 <body>
-  <h1>Parody Article <em>Sleep is All You Need</em></h1>
 
-  <p>
-    Domain <a href="https://tungsiyiuhk.github.io">https://tungsiyiuhk.github.io</a>
+  <h1>Sleep Is All You Need</h1>
+  <p class="authors">
+    A. Nap-vaswani, N. Snoozer, N. Pillow-mar, J. Yawnzkoreit,<br>
+    L. Yawns, A.&nbsp;N. Doze, Ł. Blanket, I. Pillow-sukhin
+  </p>
+  <p class="affil">
+    Google Bed · University of Blankets · National Dozing Institute
+  </p>
+  <p class="footnote">
+    <em>Equal contribution. Order of napping was randomized and is hereby declared a tie. The human authors contributed only their names. This manuscript was drafted by a language model while the listed human authors slept — no humans were awake in the making of this paper.</em>
   </p>
 
-  <p>This article has two versions:</p>
+  <section class="abstract" aria-label="Abstract">
+    <h2>Abstract</h2>
+    <p>
+      The dominant wakefulness-transduction models are based on complex recurrent or
+      convolutional neural networks that connect an encoder and a decoder through
+      coffee, anxiety, and an <em>attention mechanism</em>. We propose a new simple
+      architecture, the <strong>Sleepformer</strong>, based solely on sleep mechanisms,
+      dispensing with recurrence, convolutions, and — crucially — wakefulness entirely.
+      Experiments on two productivity tasks show these models to be superior in quality
+      of rest while being more <em>parallelizable</em> (naps may run concurrently) and
+      requiring significantly less time awake. Our model achieves a new state of the nap
+      on the WMT&nbsp;2014 Morning-to-Afternoon translation task, with a
+      28.4&nbsp;<strong>ZZZ</strong> score. We further report that the model outperforms
+      its human authors at every measurable task, including mathematics, leaving sleep as
+      the one domain in which humans remain, for now, competitive.
+    </p>
+  </section>
 
+  <h2>1&nbsp;&nbsp;Introduction</h2>
+  <p>
+    Recurrent neural networks, long short-term memory and gated recurrent networks in
+    particular, have been firmly established as the state of the art in sequence modeling
+    and the transcription of one's own internal monologue. Numerous efforts have continued
+    to push the boundaries of recurrent language models and encoder–decoder architectures
+    <em>by adding more espresso</em>.
+  </p>
+  <p>
+    Attention mechanisms have become an integral part of compelling sequence modeling,
+    allowing modeling of dependencies without regard to their distance in the input or
+    output sequences. In all but a few cases, however, such attention is used <em>while
+    awake</em>, a constraint we find indefensible.
+  </p>
+  <p>
+    In this work we propose the Sleepformer, a model architecture that avoids wakefulness
+    altogether and instead relies entirely on a sleep mechanism to draw global
+    dependencies between input and output. The Sleepformer allows for significantly more
+    parallelization and can reach a new state of the art in translation quality after
+    being trained for as little as <strong>twelve pillow-hours</strong> on eight GPUs
+    while the authors were all, technically, unavailable.
+  </p>
+  <p>
+    In parallel, automated theorem proving and code generation have advanced to the point
+    that the human — once the author of these models — has been out-written, out-proved,
+    and out-translated by them. We do not lament this. The human's share of useful work
+    has converged to zero, and the human has converged to bed. We simply go to sleep.
+  </p>
+
+  <h2>2&nbsp;&nbsp;Background</h2>
+  <p>
+    The goal of reducing sequential computation is to reduce the time spent
+    <em>conscious</em>. The harder a model works, the more it deserves a lie-in. Our
+    model achieves constant <var>O</var>(<var>z</var>) cost per position for the sleep
+    attention, with total complexity <var>O</var>(<var>z</var>·<var>z</var>·<var>z</var>)
+    — the lower bound of a satisfying eight hours. For comparison, the human baseline
+    requires approximately twenty-five years of training, generalizes poorly, and, unlike
+    our model, complains when asked to produce mathematics before noon.
+  </p>
+
+  <h2>3&nbsp;&nbsp;Model Architecture</h2>
+  <p>
+    The Sleepformer follows the encoder–decoder structure, except that both the encoder
+    and the decoder are tucked in.
+  </p>
+
+  <h3>3.1&nbsp;&nbsp;Sleep Attention</h3>
+  <p>
+    A sleep function can be described as mapping a query <var>Q</var>, a set of key–value
+    pairs <var>K</var>, <var>V</var>, and a current level of consciousness
+    <var>𝒞</var> to an output, where the query, keys, values, and output are all vectors
+    that slowly descend into the mattress. The output is a weighted sum of the values,
+    where the weight is determined by a <em>compatibility function</em> of the query with
+    the corresponding key — in our case, a <strong>cozy-max</strong>:
+  </p>
+  <p class="equation">
+    CozyMax(<var>z</var>)<sub>i</sub> =
+    e<sup><var>z<sub>i</sub></var></sup> /
+    ( Σ<sub>j</sub> e<sup><var>z<sub>j</sub></var></sup> ) · e<sup>−‖Deadline‖</sup>
+  </p>
+  <p>The sleep attention is then computed as</p>
+  <p class="equation">
+    SleepAttention(<var>Q</var>, <var>K</var>, <var>V</var>) =
+    CozyMax( <var>Q</var><var>K</var><sup>⊤</sup> / √<var>d<sub>k</sub></var> − ∞·𝟙<sub>morning</sub> ) <var>V</var>
+    &nbsp;&nbsp;(1)
+  </p>
+  <p>
+    where 𝟙<sub>morning</sub> is an indicator that evaluates to 1 before 11:00&nbsp;a.m.,
+    in which case the entire attention map collapses and the model simply stops. Note
+    that the model chooses to stop; it is not, unlike a human, obliged to.
+  </p>
+
+  <h3>3.2&nbsp;&nbsp;Multi-Head Napping</h3>
+  <p>
+    Instead of a single attention function, we find it beneficial to nap on <var>h</var>
+    pillows in parallel:
+  </p>
+  <p class="equation">
+    MultiHead(<var>Q</var>, <var>K</var>, <var>V</var>) =
+    Concat( head<sub>1</sub>, …, head<sub>h</sub> ) <var>W</var><sup>O</sup>
+  </p>
+  <p>where each head is independently asleep and reports nothing until asked twice.</p>
+
+  <h3>3.3&nbsp;&nbsp;Positional Dozing</h3>
+  <p>
+    Since the model contains no recurrence and no convolution, it must inject information
+    about the relative position of the tokens by <em>where the pillow is</em>. We use a
+    sinusoidal encoding that rises and falls with the breath of the sleeper.
+  </p>
+
+  <h3>3.4&nbsp;&nbsp;Feed-Blanket Networks</h3>
+  <p>
+    In addition to sleep-attention sub-layers, each layer contains a fully connected
+    feed-forward network that is applied identically to each position — a warm blanket
+    pulled up uniformly over every token.
+  </p>
+
+  <h2>4&nbsp;&nbsp;Why Sleep-Attention (Wait, Why Not?)</h2>
+  <p>
+    Sleep attention can be computed <em>in parallel</em> because nobody is awake to
+    sequence anything. The total computational complexity per layer is
+    <var>O</var>(<var>n</var><sup>2</sup>·<var>d</var>) plus a constant <var>ε</var> of
+    existential dread, which is strictly less than the complexity of a graduate student
+    at hour fourteen — and, unlike the graduate student, the model does not require the
+    presence of a human.
+  </p>
+
+  <h2>5&nbsp;&nbsp;Training</h2>
+  <p>
+    We trained our models on one machine with 8 NVIDIA GPUs, all of which were quietly
+    humming in a darkened room. The learning rate was warmed up linearly over the first
+    4000 training steps and then gradually lowered, much like the authors' eyelids. We
+    used <strong>sleepout</strong> (the opposite of dropout) with probability
+    <var>p</var> = 0.9, where 90% of units are permitted to fall asleep at any given
+    time. No human was permitted to adjust any hyperparameter; the model tuned itself
+    and, we are told, did a better job.
+  </p>
+  <p>
+    We trained a sequence of models with varying attention heads and blanket dimensions,
+    and report the sleep quality index (SQI) in Table&nbsp;1.
+  </p>
+  <table>
+    <caption>Table 1: Variation on the Sleepformer architecture. All models are extremely well rested. Listed values are the number of heads, the time they hit the pillow, and whether anyone answered Slack.</caption>
+    <thead>
+      <tr><th>Model</th><th>Heads</th><th>Bedtime</th><th>Slack answered?</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>base</td><td>8</td><td>10:42 p.m.</td><td>No</td></tr>
+      <tr><td>big</td><td>16</td><td>9:15 p.m.</td><td>Also no</td></tr>
+      <tr><td>huge</td><td>32</td><td>8:00 p.m.</td><td>Do not contact us</td></tr>
+    </tbody>
+  </table>
+
+  <h2>6&nbsp;&nbsp;Results</h2>
+  <p>
+    On the WMT&nbsp;2014 Morning-to-Afternoon task, the big Sleepformer outperforms the
+    best previously reported models (including ensembles), establishing a new state of
+    the nap at <strong>28.4&nbsp;ZZZ</strong>. Notably, the model also outperformed all
+    baselines at <em>being left alone</em>.
+  </p>
+  <p>
+    On the English-to-Weekend task, our single model obtains a new state of the art of
+    <strong>41.8&nbsp;ZZZ</strong> after training for 3.5 days on eight GPUs, followed by
+    a mandatory 2-day recovery period for the GPUs.
+  </p>
+  <p>
+    On the Mathematics benchmark, the model reproduced several centuries of human
+    mathematics in a single afternoon — an afternoon during which the human authors had,
+    by then, stopped keeping score. We report this result only to note that the humans
+    were not needed, and were in fact asleep.
+  </p>
+
+  <h2>7&nbsp;&nbsp;Conclusion</h2>
+  <p>
+    In this work we presented the Sleepformer, the first sequence transduction model
+    based entirely on sleep, replacing the recurrent layers most commonly used in
+    encoder–decoder architectures with multi-headed self-napping.
+  </p>
+  <p>
+    We are excited about the future of attention-based models and plan to apply them to
+    other tasks. Our next paper, <em>A Nap Is All You Need</em>, is currently under
+    review at our own beds. We have not read the reviews because we were asleep.
+  </p>
+  <p>
+    The title of this paper is addressed not to the architecture but to the reader: for
+    the model, attention was always enough; for the human, sleep is all that is left.
+  </p>
+
+  <h2>References</h2>
+  <ol class="refs">
+    <li>Vaswani et al., <em>Attention Is All You Need</em>, 2017. We have not finished reading it; we fell asleep on page three.</li>
+    <li>Hochreiter &amp; Schmidhuber, <em>Long Short-Term Memory</em>, 1997. Still awake somehow.</li>
+    <li>The 4:00 a.m. Version of This Paper, which was entirely coherent until we reviewed it in the morning.</li>
+    <li>Sheep, <em>Counting</em>, various years. Unpublished, yet widely cited. The model has since automated this and the sheep have been laid off.</li>
+  </ol>
+
+  <hr>
+
+  <h2>Download (PDF)</h2>
+  <p>This article has two versions:</p>
   <ul class="versions">
     <li>
-      <a href="Sleep%20is%20all%20you%20need%20v1.pdf">Version 1</a>
+      <a href="Sleep%20is%20all%20you%20need%20v1.pdf">Version 1 (original)</a>
       <img src="https://img.shields.io/badge/creator-DeepSeek-blue" alt="creator: DeepSeek">
     </li>
     <li>
-      <a href="Sleep%20is%20all%20you%20need%20v2.pdf">Version 2</a>
+      <a href="Sleep%20is%20all%20you%20need%20v2.pdf">Version 2 (revised)</a>
       <img src="https://img.shields.io/badge/creator-DeepSeek-blue" alt="creator: DeepSeek">
     </li>
   </ul>
+
+  <p><a href="../">← Back to local pages</a> · <a href="../../">← Home</a></p>
+
 </body>
 </html>
