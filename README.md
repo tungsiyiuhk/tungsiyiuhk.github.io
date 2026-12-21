@@ -9,3 +9,4 @@ Public resources catalouge:
 - [湘語語料庫・體檢報告與入門指南](<https://tungsiyiuhk.github.io/xiang-language-corpus/>)
 - [贛語語料庫・體檢報告與入門指南](<https://tungsiyiuhk.github.io/gan-wiki/>)
 - [霓虹維港](./pages/neon-rain-harbour.html)
+- [Parody Article *Sleep is All You Need*](./pages/sleep-is-all-you-need/)
