@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sleep Is All You Need — A Parody of "Attention Is All You Need"</title>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
   <meta name="description" content="A satirical academic paper parodying Vaswani et al.'s 'Attention Is All You Need'. It proposes the 'Sleepformer', a Transformer based solely on sleep, and quietly argues that AI now does all work better than humans — so humans can only sleep.">
   <link rel="canonical" href="https://tungsiyiuhk.github.io/pages/sleep-is-all-you-need/">
   <meta name="robots" content="index, follow">
@@ -194,8 +195,8 @@
   <p>
     The goal of reducing sequential computation is to reduce the time spent
     <em>conscious</em>. The harder a model works, the more it deserves a lie-in. Our
-    model achieves constant <var>O</var>(<var>z</var>) cost per position for the sleep
-    attention, with total complexity <var>O</var>(<var>z</var>·<var>z</var>·<var>z</var>)
+    model achieves constant $O(z)$ cost per position for the sleep
+    attention, with total complexity $O(z \cdot z \cdot z)$
     — the lower bound of a satisfying eight hours. For comparison, the human baseline
     requires approximately twenty-five years of training, generalizes poorly, and, unlike
     our model, complains when asked to produce mathematics before noon.
@@ -209,38 +210,33 @@
 
   <h3>3.1&nbsp;&nbsp;Sleep Attention</h3>
   <p>
-    A sleep function can be described as mapping a query <var>Q</var>, a set of key–value
-    pairs <var>K</var>, <var>V</var>, and a current level of consciousness
-    <var>𝒞</var> to an output, where the query, keys, values, and output are all vectors
+    A sleep function can be described as mapping a query $Q$, a set of key–value
+    pairs $K$, $V$, and a current level of consciousness
+    $\mathcal{C}$ to an output, where the query, keys, values, and output are all vectors
     that slowly descend into the mattress. The output is a weighted sum of the values,
     where the weight is determined by a <em>compatibility function</em> of the query with
     the corresponding key — in our case, a <strong>cozy-max</strong>:
   </p>
   <p class="equation">
-    CozyMax(<var>z</var>)<sub>i</sub> =
-    e<sup><var>z<sub>i</sub></var></sup> /
-    ( Σ<sub>j</sub> e<sup><var>z<sub>j</sub></var></sup> ) · e<sup>−‖Deadline‖</sup>
+    $$\operatorname{CozyMax}(z)_i = \frac{e^{z_i}}{\sum_j e^{z_j}} \cdot e^{-\lVert \text{Deadline} \rVert}$$
   </p>
   <p>The sleep attention is then computed as</p>
   <p class="equation">
-    SleepAttention(<var>Q</var>, <var>K</var>, <var>V</var>) =
-    CozyMax( <var>Q</var><var>K</var><sup>⊤</sup> / √<var>d<sub>k</sub></var> − ∞·𝟙<sub>morning</sub> ) <var>V</var>
-    &nbsp;&nbsp;(1)
+    $$\operatorname{SleepAttention}(Q, K, V) = \operatorname{CozyMax}\left(\frac{QK^{T}}{\sqrt{d_k}} - \infty \cdot \mathbb{1}_{\text{morning}}\right) V \tag{1}$$
   </p>
   <p>
-    where 𝟙<sub>morning</sub> is an indicator that evaluates to 1 before 11:00&nbsp;a.m.,
+    where $\mathbb{1}_{\text{morning}}$ is an indicator that evaluates to 1 before 11:00&nbsp;a.m.,
     in which case the entire attention map collapses and the model simply stops. Note
     that the model chooses to stop; it is not, unlike a human, obliged to.
   </p>
 
   <h3>3.2&nbsp;&nbsp;Multi-Head Napping</h3>
   <p>
-    Instead of a single attention function, we find it beneficial to nap on <var>h</var>
+    Instead of a single attention function, we find it beneficial to nap on $h$
     pillows in parallel:
   </p>
   <p class="equation">
-    MultiHead(<var>Q</var>, <var>K</var>, <var>V</var>) =
-    Concat( head<sub>1</sub>, …, head<sub>h</sub> ) <var>W</var><sup>O</sup>
+    $$\operatorname{MultiHead}(Q, K, V) = \operatorname{Concat}\left(\text{head}_1, \dots, \text{head}_h\right) W^{O}$$
   </p>
   <p>where each head is independently asleep and reports nothing until asked twice.</p>
 
@@ -262,7 +258,7 @@
   <p>
     Sleep attention can be computed <em>in parallel</em> because nobody is awake to
     sequence anything. The total computational complexity per layer is
-    <var>O</var>(<var>n</var><sup>2</sup>·<var>d</var>) plus a constant <var>ε</var> of
+    $O(n^2 \cdot d)$ plus a constant $\varepsilon$ of
     existential dread, which is strictly less than the complexity of a graduate student
     at hour fourteen — and, unlike the graduate student, the model does not require the
     presence of a human.
@@ -274,7 +270,7 @@
     humming in a darkened room. The learning rate was warmed up linearly over the first
     4000 training steps and then gradually lowered, much like the authors' eyelids. We
     used <strong>sleepout</strong> (the opposite of dropout) with probability
-    <var>p</var> = 0.9, where 90% of units are permitted to fall asleep at any given
+    $p = 0.9$, where 90% of units are permitted to fall asleep at any given
     time. No human was permitted to adjust any hyperparameter; the model tuned itself
     and, we are told, did a better job.
   </p>
